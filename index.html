@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Гифмейкер Студии</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #08080a;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient Drifting Orbs (Monochrome Graphite & Silver) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #18181b 0%, #08080a 72%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.34;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 70%);
+      top: -130px;
+      left: -90px;
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 540px;
+      height: 540px;
+      background: radial-gradient(circle, rgba(212, 212, 216, 0.3) 0%, rgba(161, 161, 170, 0) 70%);
+      bottom: -160px;
+      right: -100px;
+      animation: drift2 26s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(244, 244, 245, 0.22) 0%, rgba(244, 244, 245, 0) 70%);
+      top: 40%;
+      left: 55%;
+      animation: drift3 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 60px) scale(1.12); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, -70px) scale(1.08); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-60px, 50px) scale(1.15); }
+    }
+
+    /* iOS Liquid Glass Card */
+    .liquid-glass {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 var(--glass-highlight),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Sub-panel glass */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Pill Buttons */
+    .glass-pill {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 8px 24px -6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  box-shadow 0.2s ease,
+                  border-color 0.2s ease;
+    }
+
+    .glass-pill:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.12) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow:
+        0 12px 28px -6px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .glass-pill:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .glass-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .glass-pill-primary {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.14) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 10px 28px -6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .glass-pill-primary:hover:not(:disabled) {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.36) 0%,
+        rgba(255, 255, 255, 0.18) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.58);
+      box-shadow:
+        0 14px 32px -6px rgba(255, 255, 255, 0.16),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Size Preset Pill */
+    .size-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.72);
+      transition: all 0.2s ease;
+    }
+
+    .size-pill:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .size-pill.active {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.26) 0%,
+        rgba(255, 255, 255, 0.14) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      box-shadow:
+        0 4px 14px -4px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.45);
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.025);
+      transition: all 0.25s ease;
+    }
+
+    .drop-zone.drag-over {
+      border-color: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 32px rgba(255, 255, 255, 0.08);
+      transform: scale(1.008);
+    }
+
+    /* Pulse ring for encoding */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    /* Visually hidden file input (reliably triggers OS picker across all browsers) */
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 md:p-10">
+
+  <!-- Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Main Centered App Container -->
+  <main class="relative z-10 w-full max-w-xl">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-5 px-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl glass-pill flex items-center justify-center">
+          <svg class="w-4 h-4 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+          </svg>
+        </div>
+        <h1 class="text-lg font-semibold tracking-tight text-white/95">Гифмейкер Студии</h1>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white/80 bg-white/[0.06] border border-white/15 backdrop-blur-md">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]"></span>
+        <span>~29 кадр/с · &lt; 40 МБ</span>
+      </div>
+    </header>
+
+    <!-- Inline Glass Toast (Hidden by default) -->
+    <div id="toast" class="hidden mb-4 px-4 py-3 rounded-2xl bg-rose-500/15 border border-rose-300/30 backdrop-blur-xl text-rose-100 text-sm flex items-start justify-between gap-3 shadow-lg">
+      <div class="flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-rose-300 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span id="toastMessage">Сообщение об ошибке</span>
+      </div>
+      <button id="toastClose" type="button" class="text-rose-200/70 hover:text-white transition-colors" aria-label="Закрыть">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Liquid Glass Card -->
+    <section class="liquid-glass p-6 sm:p-8 relative">
+
+      <!-- Always-mounted Hidden File Input (outside all state views) -->
+      <input
+        id="videoInput"
+        type="file"
+        accept="video/*,.mp4,.mov,.webm,.mkv,.m4v,.avi"
+        class="file-input-hidden"
+      />
+
+      <!-- VIEW 1: UPLOAD / DROP ZONE -->
+      <div id="viewUpload" class="space-y-6">
+        <div id="dropZone" class="drop-zone rounded-3xl p-8 sm:p-12 text-center cursor-pointer flex flex-col items-center justify-center gap-4">
+          <div class="w-16 h-16 rounded-2xl glass-pill flex items-center justify-center text-white/90">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <p class="text-base sm:text-lg font-medium text-white/95">Перетащите видео сюда или нажмите для выбора</p>
+            <p class="text-xs sm:text-sm text-white/55">Поддерживаются MP4, MOV, WebM и другие форматы · 100% локально в браузере</p>
+          </div>
+          <label for="videoInput" class="mt-2 glass-pill glass-pill-primary px-6 py-2.5 rounded-full text-sm font-medium text-white flex items-center gap-2 cursor-pointer select-none">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Выбрать видео
+          </label>
+        </div>
+      </div>
+
+      <!-- VIEW 2: EDITOR / PREVIEW -->
+      <div id="viewEditor" class="hidden space-y-5">
+        <!-- Video Preview & Metadata -->
+        <div class="glass-panel p-3 space-y-3">
+          <div class="relative rounded-2xl overflow-hidden bg-black/50 flex items-center justify-center max-h-64 min-h-[160px]">
+            <video id="videoPreview" controls playsinline muted class="w-full max-h-64 object-contain"></video>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-white/65 tabular-nums">
+            <span id="metaName" class="font-medium text-white/90 truncate max-w-[200px] sm:max-w-[260px]">video.mp4</span>
+            <div class="flex items-center gap-2.5">
+              <span id="metaRes">Оригинал —</span>
+              <span class="text-white/25">·</span>
+              <span id="metaDur">—</span>
+              <span class="text-white/25">·</span>
+              <span id="metaSize">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Size Preset Selector & Dynamic Output Summary -->
+        <div class="glass-panel p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-white/70 font-medium">Максимальная сторона</span>
+            <span id="editorSummaryBadge" class="px-2.5 py-1 rounded-full bg-white/[0.09] border border-white/20 text-white/95 font-medium tabular-nums">
+              Определение размера...
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Выбор максимального размера">
+            <button type="button" class="size-pill active flex-1 min-w-[68px] px-3 py-2 rounded-full text-xs font-medium cursor-pointer" data-size="auto">Авто</button>
+            <button type="button" class="size-pill flex-1 min-w-[74px] px-3 py-2 rounded-full text-xs font-medium cursor-pointer tabular-nums" data-size="320">320 пикс.</button>
+            <button type="button" class="size-pill flex-1 min-w-[74px] px-3 py-2 rounded-full text-xs font-medium cursor-pointer tabular-nums" data-size="480">480 пикс.</button>
+            <button type="button" class="size-pill flex-1 min-w-[74px] px-3 py-2 rounded-full text-xs font-medium cursor-pointer tabular-nums" data-size="600">600 пикс.</button>
+            <button type="button" class="size-pill flex-1 min-w-[74px] px-3 py-2 rounded-full text-xs font-medium cursor-pointer tabular-nums" data-size="800">800 пикс.</button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+          <label for="videoInput" class="w-full sm:w-auto glass-pill px-5 py-3 rounded-full text-sm font-medium text-white/85 text-center cursor-pointer select-none">
+            Другое видео
+          </label>
+          <button id="convertBtn" type="button" class="w-full sm:flex-1 glass-pill glass-pill-primary px-6 py-3 rounded-full text-sm font-semibold text-white flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Конвертировать в GIF
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: CONVERTING -->
+      <div id="viewConverting" class="hidden py-10 px-4 text-center space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl glass-pill flex items-center justify-center pulse-glow">
+          <svg class="w-8 h-8 text-white/90 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </div>
+
+        <div class="space-y-1.5">
+          <p id="statusTitle" class="text-base font-medium text-white">Подготовка видео...</p>
+          <p id="statusDetail" class="text-xs text-white/55 tabular-nums">Попытка 1 · Лимит &lt; 40 МБ</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="max-w-sm mx-auto space-y-2">
+          <div class="h-2 w-full rounded-full bg-white/10 overflow-hidden border border-white/10">
+            <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-white/95 to-zinc-400 transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <div class="text-xs text-white/60 tabular-nums" id="progressPct">0%</div>
+        </div>
+
+        <button id="cancelBtn" type="button" class="glass-pill px-6 py-2.5 rounded-full text-xs font-medium text-white/80 hover:text-white">
+          Отмена
+        </button>
+      </div>
+
+      <!-- VIEW 4: RESULT & DOWNLOAD -->
+      <div id="viewResult" class="hidden space-y-5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-medium text-white/90">Готово</span>
+          <span class="text-xs text-emerald-300/90">GIF успешно создан</span>
+        </div>
+
+        <!-- GIF Preview -->
+        <div class="glass-panel p-3 flex items-center justify-center bg-black/35">
+          <img id="gifResultImg" alt="Предпросмотр готового GIF" class="max-h-72 rounded-xl object-contain shadow-2xl" />
+        </div>
+
+        <!-- Stat Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs tabular-nums">
+          <span id="statSize" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 font-medium">
+            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>0.0 МБ</span>
+          </span>
+          <span id="statFps" class="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 text-white/85">~29 кадр/с</span>
+          <span id="statDim" class="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 text-white/85">0×0</span>
+          <span id="statFrames" class="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/12 text-white/85">0 кадров</span>
+        </div>
+
+        <!-- Result Actions -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+          <a id="downloadLink" download="gifmaker_studii.gif" class="w-full sm:flex-1 glass-pill glass-pill-primary px-6 py-3 rounded-full text-sm font-semibold text-white flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Скачать GIF
+          </a>
+          <label for="videoInput" class="w-full sm:w-auto glass-pill px-5 py-3 rounded-full text-sm font-medium text-white/85 text-center cursor-pointer select-none">
+            Новое видео
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Subtle Footer -->
+    <footer class="mt-4 text-center text-[11px] text-white/35 space-y-1">
+      <p>Без загрузки на сервер · Обработка локально в браузере · До 40 МБ</p>
+      <p class="text-white/45">навайбкодено Мишей Архиповым</p>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. PURE-JS GIF89a ENCODER
+     *    - Per-frame 256-color Local Color Table (LCT)
+     *    - Variance-Weighted Median-Cut + 2-pass K-Means refinement
+     *    - Perceptual Redmean RGB nearest-color matching
+     *    - Gentle 4x4 Ordered Bayer dithering
+     *    - Exact cumulative fractional centisecond timing (~29 FPS: 30ms/40ms)
+     * =========================================================================
+     */
+
+    const BAYER_4X4 = [
+      [ 0 / 16 - 0.5,  8 / 16 - 0.5,  2 / 16 - 0.5, 10 / 16 - 0.5],
+      [12 / 16 - 0.5,  4 / 16 - 0.5, 14 / 16 - 0.5,  6 / 16 - 0.5],
+      [ 3 / 16 - 0.5, 11 / 16 - 0.5,  1 / 16 - 0.5,  9 / 16 - 0.5],
+      [15 / 16 - 0.5,  7 / 16 - 0.5, 13 / 16 - 0.5,  5 / 16 - 0.5]
+    ];
+
+    function redmeanDistSq(r1, g1, b1, r2, g2, b2) {
+      const rMean = (r1 + r2) * 0.5;
+      const dr = r1 - r2;
+      const dg = g1 - g2;
+      const db = b1 - b2;
+      return (2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db;
+    }
+
+    function buildFramePalette(rgba) {
+      const totalPixels = rgba.length >> 2;
+      const maxSamples = 18000;
+      const stride = Math.max(1, Math.floor(totalPixels / maxSamples));
+      const count = Math.ceil(totalPixels / stride);
+      const samples = new Uint8Array(count * 3);
+
+      let sIdx = 0;
+      for (let i = 0; i < totalPixels; i += stride) {
+        const p = i << 2;
+        samples[sIdx++] = rgba[p];
+        samples[sIdx++] = rgba[p + 1];
+        samples[sIdx++] = rgba[p + 2];
+      }
+
+      const actualCount = sIdx / 3;
+      if (actualCount === 0) return new Uint8Array(256 * 3);
+
+      const indices = new Uint32Array(actualCount);
+      for (let i = 0; i < actualCount; i++) indices[i] = i;
+
+      function createBox(start, end) {
+        const n = end - start;
+        let rSum = 0, gSum = 0, bSum = 0;
+        let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+
+        for (let i = start; i < end; i++) {
+          const idx = indices[i] * 3;
+          const r = samples[idx], g = samples[idx + 1], b = samples[idx + 2];
+          rSum += r; gSum += g; bSum += b;
+          if (r < rMin) rMin = r; if (r > rMax) rMax = r;
+          if (g < gMin) gMin = g; if (g > gMax) gMax = g;
+          if (b < bMin) bMin = b; if (b > bMax) bMax = b;
+        }
+
+        const rMean = rSum / n, gMean = gSum / n, bMean = bSum / n;
+        let rVar = 0, gVar = 0, bVar = 0;
+        for (let i = start; i < end; i++) {
+          const idx = indices[i] * 3;
+          const dr = samples[idx] - rMean;
+          const dg = samples[idx + 1] - gMean;
+          const db = samples[idx + 2] - bMean;
+          rVar += dr * dr;
+          gVar += dg * dg;
+          bVar += db * db;
+        }
+
+        const wR = rVar * 2.5;
+        const wG = gVar * 4.0;
+        const wB = bVar * 2.0;
+        const totalVar = wR + wG + wB;
+        const channel = (wR >= wG && wR >= wB) ? 0 : (wG >= wB ? 1 : 2);
+        const maxRange = Math.max(rMax - rMin, gMax - gMin, bMax - bMin);
+
+        return { start, end, count: n, channel, score: totalVar, maxRange };
+      }
+
+      const boxes = [createBox(0, actualCount)];
+
+      while (boxes.length < 256) {
+        let bestIdx = -1;
+        let bestScore = -1;
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          if (b.count > 1 && b.maxRange > 0 && b.score > bestScore) {
+            bestScore = b.score;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx === -1) break;
+
+        const box = boxes.splice(bestIdx, 1)[0];
+        const ch = box.channel;
+        const slice = indices.subarray(box.start, box.end);
+        slice.sort((a, b) => samples[a * 3 + ch] - samples[b * 3 + ch]);
+
+        const mid = box.start + (box.count >> 1);
+        boxes.push(createBox(box.start, mid));
+        boxes.push(createBox(mid, box.end));
+      }
+
+      const palCount = boxes.length;
+      const palR = new Float32Array(256);
+      const palG = new Float32Array(256);
+      const palB = new Float32Array(256);
+
+      for (let i = 0; i < palCount; i++) {
+        const b = boxes[i];
+        let rSum = 0, gSum = 0, bSum = 0;
+        for (let j = b.start; j < b.end; j++) {
+          const idx = indices[j] * 3;
+          rSum += samples[idx];
+          gSum += samples[idx + 1];
+          bSum += samples[idx + 2];
+        }
+        const inv = 1 / Math.max(1, b.count);
+        palR[i] = rSum * inv;
+        palG[i] = gSum * inv;
+        palB[i] = bSum * inv;
+      }
+
+      // 2 fast K-Means centroid refinement passes
+      const kmStride = Math.max(1, Math.floor(actualCount / 3000));
+      const sumR = new Float32Array(palCount);
+      const sumG = new Float32Array(palCount);
+      const sumB = new Float32Array(palCount);
+      const cnt = new Uint32Array(palCount);
+
+      for (let pass = 0; pass < 2; pass++) {
+        sumR.fill(0); sumG.fill(0); sumB.fill(0); cnt.fill(0);
+
+        for (let i = 0; i < actualCount; i += kmStride) {
+          const idx = i * 3;
+          const r = samples[idx], g = samples[idx + 1], b = samples[idx + 2];
+          let best = 0;
+          let bestDist = 1e12;
+          for (let c = 0; c < palCount; c++) {
+            const d = redmeanDistSq(r, g, b, palR[c], palG[c], palB[c]);
+            if (d < bestDist) {
+              bestDist = d;
+              best = c;
+            }
+          }
+          sumR[best] += r;
+          sumG[best] += g;
+          sumB[best] += b;
+          cnt[best]++;
+        }
+
+        for (let c = 0; c < palCount; c++) {
+          if (cnt[c] > 0) {
+            const inv = 1 / cnt[c];
+            palR[c] = sumR[c] * inv;
+            palG[c] = sumG[c] * inv;
+            palB[c] = sumB[c] * inv;
+          }
+        }
+      }
+
+      const palette = new Uint8Array(256 * 3);
+      for (let i = 0; i < palCount; i++) {
+        palette[i * 3]     = Math.min(255, Math.max(0, Math.round(palR[i])));
+        palette[i * 3 + 1] = Math.min(255, Math.max(0, Math.round(palG[i])));
+        palette[i * 3 + 2] = Math.min(255, Math.max(0, Math.round(palB[i])));
+      }
+      return palette;
+    }
+
+    function quantizeFrameWithLCT(rgba, width, height, palette) {
+      const indexed = new Uint8Array(width * height);
+      const lut = new Int16Array(32768).fill(-1);
+      const ditherStrength = 11;
+
+      let p = 0;
+      for (let y = 0; y < height; y++) {
+        const bayerRow = BAYER_4X4[y & 3];
+        for (let x = 0; x < width; x++) {
+          const d = bayerRow[x & 3] * ditherStrength;
+          let r = rgba[p] + d;
+          let g = rgba[p + 1] + d;
+          let b = rgba[p + 2] + d;
+          r = r < 0 ? 0 : (r > 255 ? 255 : r);
+          g = g < 0 ? 0 : (g > 255 ? 255 : g);
+          b = b < 0 ? 0 : (b > 255 ? 255 : b);
+
+          const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+          let bestIdx = lut[key];
+          if (bestIdx === -1) {
+            const rq = ((r >> 3) << 3) | (r >> 6);
+            const gq = ((g >> 3) << 3) | (g >> 6);
+            const bq = ((b >> 3) << 3) | (b >> 6);
+            let bestDist = 1e12;
+            bestIdx = 0;
+            for (let i = 0; i < 256; i++) {
+              const dist = redmeanDistSq(rq, gq, bq, palette[i * 3], palette[i * 3 + 1], palette[i * 3 + 2]);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i;
+              }
+            }
+            lut[key] = bestIdx;
+          }
+
+          indexed[p >> 2] = bestIdx;
+          p += 4;
+        }
+      }
+      return indexed;
+    }
+
+    function lzwEncode(indexedPixels, minCodeSize = 8) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      const maxTableSize = 4096;
+
+      const chunks = [];
+      let block = new Uint8Array(256);
+      let blockPos = 1;
+
+      let bitBuf = 0;
+      let bitCount = 0;
+
+      function emitCode(code, codeSize) {
+        bitBuf |= (code << bitCount);
+        bitCount += codeSize;
+        while (bitCount >= 8) {
+          block[blockPos++] = bitBuf & 0xff;
+          bitBuf >>= 8;
+          bitCount -= 8;
+          if (blockPos === 256) {
+            block[0] = 255;
+            chunks.push(block);
+            block = new Uint8Array(256);
+            blockPos = 1;
+          }
+        }
+      }
+
+      const HASH_SIZE = 8192;
+      const hashKeys = new Int32Array(HASH_SIZE).fill(-1);
+      const hashVals = new Uint16Array(HASH_SIZE);
+
+      let nextCode = eoiCode + 1;
+      let codeSize = minCodeSize + 1;
+
+      function resetTable() {
+        hashKeys.fill(-1);
+        nextCode = eoiCode + 1;
+        codeSize = minCodeSize + 1;
+      }
+
+      emitCode(clearCode, codeSize);
+
+      let prefix = indexedPixels[0];
+      for (let i = 1; i < indexedPixels.length; i++) {
+        const suffix = indexedPixels[i];
+        const key = (prefix << 8) | suffix;
+        let slot = ((prefix << 4) ^ suffix) & (HASH_SIZE - 1);
+
+        let found = -1;
+        while (hashKeys[slot] !== -1) {
+          if (hashKeys[slot] === key) {
+            found = hashVals[slot];
+            break;
+          }
+          slot = (slot + 1) & (HASH_SIZE - 1);
+        }
+
+        if (found !== -1) {
+          prefix = found;
+        } else {
+          emitCode(prefix, codeSize);
+          if (nextCode < maxTableSize) {
+            hashKeys[slot] = key;
+            hashVals[slot] = nextCode++;
+            if (nextCode > (1 << codeSize) && codeSize < 12) {
+              codeSize++;
+            }
+          } else {
+            emitCode(clearCode, codeSize);
+            resetTable();
+          }
+          prefix = suffix;
+        }
+      }
+
+      emitCode(prefix, codeSize);
+      emitCode(eoiCode, codeSize);
+
+      if (bitCount > 0) {
+        block[blockPos++] = bitBuf & 0xff;
+      }
+      if (blockPos > 1) {
+        block[0] = blockPos - 1;
+        chunks.push(block.subarray(0, blockPos));
+      }
+
+      let totalLen = 1;
+      for (const c of chunks) totalLen += c.length;
+      const out = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const c of chunks) {
+        out.set(c, offset);
+        offset += c.length;
+      }
+      out[offset] = 0x00;
+      return out;
+    }
+
+    async function encodeGIF89a(framesRGBA, width, height, fps, onProgress, checkCancel) {
+      const parts = [];
+
+      // Header + Logical Screen Descriptor (no Global Color Table -> each frame uses its own 256-color LCT)
+      const header = new Uint8Array(13);
+      header.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61], 0); // "GIF89a"
+      header[6] = width & 0xff;
+      header[7] = (width >> 8) & 0xff;
+      header[8] = height & 0xff;
+      header[9] = (height >> 8) & 0xff;
+      header[10] = 0x70;
+      header[11] = 0x00;
+      header[12] = 0x00;
+      parts.push(header);
+
+      // NETSCAPE2.0 Application Extension (infinite loop)
+      parts.push(new Uint8Array([
+        0x21, 0xff, 0x0b,
+        0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
+        0x03, 0x01, 0x00, 0x00, 0x00
+      ]));
+
+      let cumulativeCs = 0;
+
+      for (let i = 0; i < framesRGBA.length; i++) {
+        if (checkCancel()) return null;
+
+        const targetCumulativeCs = Math.round(((i + 1) / fps) * 100);
+        const delayCs = Math.max(2, targetCumulativeCs - cumulativeCs);
+        cumulativeCs += delayCs;
+
+        const palette = buildFramePalette(framesRGBA[i]);
+
+        // Graphic Control Extension
+        parts.push(new Uint8Array([
+          0x21, 0xf9, 0x04,
+          0x04,
+          delayCs & 0xff, (delayCs >> 8) & 0xff,
+          0x00, 0x00
+        ]));
+
+        // Image Descriptor (Local Color Table = 1, Size = 7 -> 256 colors)
+        parts.push(new Uint8Array([
+          0x2c,
+          0x00, 0x00, 0x00, 0x00,
+          width & 0xff, (width >> 8) & 0xff,
+          height & 0xff, (height >> 8) & 0xff,
+          0x87
+        ]));
+
+        parts.push(palette);
+
+        const indexed = quantizeFrameWithLCT(framesRGBA[i], width, height, palette);
+        const lzwData = lzwEncode(indexed, 8);
+
+        parts.push(new Uint8Array([0x08]));
+        parts.push(lzwData);
+
+        if (i % 2 === 0 || i === framesRGBA.length - 1) {
+          onProgress(0.45 + 0.55 * ((i + 1) / framesRGBA.length), `Кодирование GIF (${i + 1}/${framesRGBA.length})...`);
+          await yieldFrame();
+        }
+      }
+
+      parts.push(new Uint8Array([0x3b]));
+      return new Blob(parts, { type: "image/gif" });
+    }
+
+    function yieldFrame() {
+      return new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    /**
+     * =========================================================================
+     * 2. APP STATE & DOM REFERENCES
+     * =========================================================================
+     */
+    const MAX_BYTES = 38 * 1024 * 1024; // 38 MB safety ceiling (< 40 MB)
+    const DEFAULT_FPS = 100 / 3.5;      // ~28.57 FPS (~29 кадр/с, exact 30ms/40ms alternation)
+
+    const els = {
+      videoInput: document.getElementById("videoInput"),
+      dropZone: document.getElementById("dropZone"),
+      toast: document.getElementById("toast"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastClose: document.getElementById("toastClose"),
+
+      viewUpload: document.getElementById("viewUpload"),
+      viewEditor: document.getElementById("viewEditor"),
+      viewConverting: document.getElementById("viewConverting"),
+      viewResult: document.getElementById("viewResult"),
+
+      videoPreview: document.getElementById("videoPreview"),
+      metaName: document.getElementById("metaName"),
+      metaRes: document.getElementById("metaRes"),
+      metaDur: document.getElementById("metaDur"),
+      metaSize: document.getElementById("metaSize"),
+      editorSummaryBadge: document.getElementById("editorSummaryBadge"),
+      sizeButtons: document.querySelectorAll(".size-pill"),
+      convertBtn: document.getElementById("convertBtn"),
+
+      statusTitle: document.getElementById("statusTitle"),
+      statusDetail: document.getElementById("statusDetail"),
+      progressBar: document.getElementById("progressBar"),
+      progressPct: document.getElementById("progressPct"),
+      cancelBtn: document.getElementById("cancelBtn"),
+
+      gifResultImg: document.getElementById("gifResultImg"),
+      statSize: document.getElementById("statSize"),
+      statFps: document.getElementById("statFps"),
+      statDim: document.getElementById("statDim"),
+      statFrames: document.getElementById("statFrames"),
+      downloadLink: document.getElementById("downloadLink")
+    };
+
+    const state = {
+      file: null,
+      videoURL: null,
+      gifURL: null,
+      duration: 0,
+      videoWidth: 0,
+      videoHeight: 0,
+      selectedSize: "auto",
+      isCancelled: false
+    };
+
+    /**
+     * =========================================================================
+     * 3. UI HELPERS
+     * =========================================================================
+     */
+    function showView(name) {
+      els.viewUpload.classList.toggle("hidden", name !== "upload");
+      els.viewEditor.classList.toggle("hidden", name !== "editor");
+      els.viewConverting.classList.toggle("hidden", name !== "converting");
+      els.viewResult.classList.toggle("hidden", name !== "result");
+    }
+
+    function showToast(message) {
+      els.toastMessage.textContent = message;
+      els.toast.classList.remove("hidden");
+    }
+
+    function hideToast() {
+      els.toast.classList.add("hidden");
+    }
+
+    function formatMB(bytes) {
+      return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+    }
+
+    function formatDuration(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return "0.0 с";
+      if (sec < 60) return sec.toFixed(1) + " с";
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(1).padStart(4, "0");
+      return `${mins}:${rem}`;
+    }
+
+    function updateProgress(fraction, title, detail) {
+      const pct = Math.max(0, Math.min(100, Math.round(fraction * 100)));
+      els.progressBar.style.width = pct + "%";
+      els.progressPct.textContent = pct + "%";
+      if (title) els.statusTitle.textContent = title;
+      if (detail) els.statusDetail.textContent = detail;
+    }
+
+    /**
+     * Расчёт выходных размеров по наибольшей стороне с жёстким запретом апскейла.
+     * В режиме «Авто»: до 600 пикс. для роликов <= 10 с, иначе до 480 пикс.
+     */
+    function computeOutputDimensions(rawW, rawH, durationSec, sizePreset) {
+      const sourceW = Math.max(2, rawW - (rawW % 2));
+      const sourceH = Math.max(2, rawH - (rawH % 2));
+      const longestSource = Math.max(sourceW, sourceH);
+
+      let targetMaxSide;
+      if (sizePreset === "auto") {
+        targetMaxSide = durationSec <= 10 ? 600 : 480;
+      } else {
+        targetMaxSide = parseInt(sizePreset, 10) || 600;
+      }
+
+      const effectiveMaxSide = Math.min(longestSource, targetMaxSide);
+      const scale = Math.min(1, effectiveMaxSide / longestSource);
+
+      const outW = Math.min(sourceW, Math.max(2, Math.floor((sourceW * scale) / 2) * 2));
+      const outH = Math.min(sourceH, Math.max(2, Math.floor((sourceH * scale) / 2) * 2));
+
+      return { outW, outH, maxSide: Math.max(outW, outH) };
+    }
+
+    function updateEditorSummary() {
+      if (!state.videoWidth || !state.videoHeight || !state.duration) {
+        els.editorSummaryBadge.textContent = "Определение размера...";
+        return;
+      }
+      const { outW, outH } = computeOutputDimensions(
+        state.videoWidth,
+        state.videoHeight,
+        state.duration,
+        state.selectedSize
+      );
+      els.editorSummaryBadge.textContent = `Итог: ${outW}×${outH} · ${formatDuration(state.duration)} · ~29 кадр/с`;
+    }
+
+    /**
+     * =========================================================================
+     * 4. VIDEO FILE HANDLING
+     * =========================================================================
+     */
+    function handleFile(file) {
+      try {
+        if (!file) return;
+        hideToast();
+
+        // Revoke previous object URLs
+        if (state.videoURL) {
+          URL.revokeObjectURL(state.videoURL);
+          state.videoURL = null;
+        }
+        if (state.gifURL) {
+          URL.revokeObjectURL(state.gifURL);
+          state.gifURL = null;
+        }
+
+        state.file = file;
+        state.duration = 0;
+        state.videoWidth = 0;
+        state.videoHeight = 0;
+        state.videoURL = URL.createObjectURL(file);
+
+        // Instant visual feedback
+        els.metaName.textContent = file.name || "video";
+        els.metaSize.textContent = formatMB(file.size);
+        els.metaRes.textContent = "Загрузка...";
+        els.metaDur.textContent = "—";
+        els.editorSummaryBadge.textContent = "Определение размера...";
+        els.convertBtn.disabled = true;
+        showView("editor");
+
+        const video = els.videoPreview;
+        video.pause();
+
+        // Attach handlers BEFORE setting src and calling load()
+        video.onloadedmetadata = () => {
+          try {
+            const dur = video.duration;
+            const w = video.videoWidth;
+            const h = video.videoHeight;
+
+            if (!Number.isFinite(dur) || dur <= 0 || !w || !h) {
+              showToast("Не удалось определить длительность или разрешение видео. Попробуйте другой файл.");
+              showView("upload");
+              return;
+            }
+
+            state.duration = dur;
+            state.videoWidth = w;
+            state.videoHeight = h;
+
+            els.metaRes.textContent = `Оригинал ${w}×${h}`;
+            els.metaDur.textContent = formatDuration(dur);
+            updateEditorSummary();
+            els.convertBtn.disabled = false;
+          } catch (err) {
+            showToast("Ошибка чтения метаданных видео: " + (err?.message || "неизвестная ошибка"));
+            showView("upload");
+          }
+        };
+
+        video.onerror = () => {
+          showToast("Браузер не поддерживает кодек этого видео. Попробуйте MP4 (H.264) или WebM.");
+          showView("upload");
+        };
+
+        video.src = state.videoURL;
+        video.load();
+      } catch (err) {
+        showToast("Ошибка при загрузке файла: " + (err?.message || "неизвестная ошибка"));
+        showView("upload");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. FRAME EXTRACTION & < 40 MB AUTO-CAP CONVERSION
+     * =========================================================================
+     */
+    function seekVideo(video, timeSec) {
+      return new Promise((resolve, reject) => {
+        const clamped = Math.max(0, Math.min(timeSec, Math.max(0, video.duration - 0.01)));
+        if (Math.abs(video.currentTime - clamped) < 0.002 && video.readyState >= 2) {
+          resolve();
+          return;
+        }
+
+        const onSeeked = () => {
+          cleanup();
+          resolve();
+        };
+        const onError = () => {
+          cleanup();
+          reject(new Error("Ошибка перемотки видео при извлечении кадров."));
+        };
+        const cleanup = () => {
+          video.removeEventListener("seeked", onSeeked);
+          video.removeEventListener("error", onError);
+        };
+
+        video.addEventListener("seeked", onSeeked, { once: true });
+        video.addEventListener("error", onError, { once: true });
+        video.currentTime = clamped;
+      });
+    }
+
+    async function captureFrames(video, durationSec, fps, maxSide, onProgress) {
+      const totalFrames = Math.max(2, Math.floor(durationSec * fps));
+
+      // Строгое ограничение по наибольшей стороне: никогда не превышаем исходное разрешение видео
+      const sourceW = Math.max(2, video.videoWidth - (video.videoWidth % 2));
+      const sourceH = Math.max(2, video.videoHeight - (video.videoHeight % 2));
+      const longestSource = Math.max(sourceW, sourceH);
+
+      const clampedMaxSide = Math.min(longestSource, Math.max(2, maxSide));
+      const scale = Math.min(1, clampedMaxSide / longestSource);
+
+      const outW = Math.min(sourceW, Math.max(2, Math.floor((sourceW * scale) / 2) * 2));
+      const outH = Math.min(sourceH, Math.max(2, Math.floor((sourceH * scale) / 2) * 2));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      const frames = [];
+      for (let i = 0; i < totalFrames; i++) {
+        if (state.isCancelled) return null;
+
+        const t = i / fps;
+        await seekVideo(video, t);
+        ctx.drawImage(video, 0, 0, outW, outH);
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        frames.push(imgData.data);
+
+        if (i % 3 === 0 || i === totalFrames - 1) {
+          onProgress(0.45 * ((i + 1) / totalFrames), `Извлечение кадров (${i + 1}/${totalFrames})...`);
+          await yieldFrame();
+        }
+      }
+
+      return { frames, outW, outH };
+    }
+
+    async function startConversion() {
+      let offscreenVideo = null;
+      try {
+        if (!state.videoURL || !state.duration || !state.videoWidth) {
+          showToast("Сначала выберите видеофайл.");
+          return;
+        }
+
+        hideToast();
+        els.videoPreview.pause();
+        state.isCancelled = false;
+        showView("converting");
+
+        // Dedicated offscreen video element for clean frame seeking
+        offscreenVideo = document.createElement("video");
+        offscreenVideo.muted = true;
+        offscreenVideo.playsInline = true;
+        offscreenVideo.preload = "auto";
+        offscreenVideo.src = state.videoURL;
+
+        await new Promise((resolve, reject) => {
+          offscreenVideo.onloadeddata = () => resolve();
+          offscreenVideo.onerror = () => reject(new Error("Не удалось декодировать видео для конвертации."));
+          offscreenVideo.load();
+        });
+
+        const clipDuration = Math.max(0.2, state.duration);
+        const initialDims = computeOutputDimensions(
+          state.videoWidth,
+          state.videoHeight,
+          clipDuration,
+          state.selectedSize
+        );
+        let currentFPS = DEFAULT_FPS;
+        let currentMaxSide = initialDims.maxSide;
+
+        let finalBlob = null;
+        let finalW = 0;
+        let finalH = 0;
+        let finalFrames = 0;
+        let finalFPS = currentFPS;
+
+        for (let pass = 1; pass <= 6; pass++) {
+          if (state.isCancelled) {
+            showView("editor");
+            return;
+          }
+
+          const displayFps = Math.round(currentFPS);
+          const passLabel = pass === 1
+            ? `Попытка 1 · ~${displayFps} кадр/с · до ${currentMaxSide} пикс.`
+            : `Оптимизация под лимит 40 МБ (попытка ${pass}) · ~${displayFps} кадр/с · до ${currentMaxSide} пикс.`;
+
+          updateProgress(0.02, pass === 1 ? "Извлечение кадров..." : `Оптимизация под лимит 40 МБ (попытка ${pass})...`, passLabel);
+
+          const captured = await captureFrames(
+            offscreenVideo,
+            clipDuration,
+            currentFPS,
+            currentMaxSide,
+            (prog, msg) => updateProgress(prog, msg, passLabel)
+          );
+
+          if (!captured || state.isCancelled) {
+            showView("editor");
+            return;
+          }
+
+          const blob = await encodeGIF89a(
+            captured.frames,
+            captured.outW,
+            captured.outH,
+            currentFPS,
+            (prog, msg) => updateProgress(prog, msg, passLabel),
+            () => state.isCancelled
+          );
+
+          if (!blob || state.isCancelled) {
+            showView("editor");
+            return;
+          }
+
+          finalBlob = blob;
+          finalW = captured.outW;
+          finalH = captured.outH;
+          finalFrames = captured.frames.length;
+          finalFPS = currentFPS;
+
+          if (blob.size <= MAX_BYTES || pass === 6) {
+            break;
+          }
+
+          // Превышен порог 38 МБ: плавно уменьшаем наибольшую сторону (~0.82 на проход, чётное значение)
+          const nextMaxSide = Math.max(200, Math.floor((currentMaxSide * 0.82) / 2) * 2);
+          currentMaxSide = Math.min(initialDims.maxSide, nextMaxSide);
+          if (pass >= 4) {
+            currentFPS = Math.max(16, currentFPS - 4);
+          }
+        }
+
+        if (!finalBlob) {
+          throw new Error("Не удалось создать GIF-файл.");
+        }
+
+        // Revoke previous GIF URL if any
+        if (state.gifURL) {
+          URL.revokeObjectURL(state.gifURL);
+        }
+        state.gifURL = URL.createObjectURL(finalBlob);
+
+        els.gifResultImg.src = state.gifURL;
+        els.downloadLink.href = state.gifURL;
+        els.downloadLink.download = `gifmaker_studii_${Date.now()}.gif`;
+
+        els.statSize.querySelector("span").textContent = formatMB(finalBlob.size);
+        els.statFps.textContent = `~${Math.round(finalFPS)} кадр/с`;
+        els.statDim.textContent = `${finalW}×${finalH}`;
+        els.statFrames.textContent = `${finalFrames} кадров`;
+
+        showView("result");
+      } catch (err) {
+        showToast("Ошибка конвертации: " + (err?.message || "неизвестная ошибка"));
+        showView("editor");
+      } finally {
+        if (offscreenVideo) {
+          offscreenVideo.pause();
+          offscreenVideo.removeAttribute("src");
+          offscreenVideo.load();
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. EVENT LISTENERS
+     * =========================================================================
+     */
+    els.toastClose.addEventListener("click", hideToast);
+
+    // File input change handler (reads file first, then clears value for re-selection)
+    els.videoInput.addEventListener("change", () => {
+      const file = els.videoInput.files && els.videoInput.files[0];
+      els.videoInput.value = "";
+      if (file) handleFile(file);
+    });
+
+    // Drop zone click (ignore clicks on <label> to avoid double OS dialog)
+    els.dropZone.addEventListener("click", (e) => {
+      if (e.target.closest("label") || e.target.closest("button")) return;
+      els.videoInput.click();
+    });
+
+    // Drag-and-drop handlers
+    ["dragenter", "dragover"].forEach((evt) => {
+      els.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropZone.classList.add("drag-over");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      els.dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropZone.classList.remove("drag-over");
+      });
+    });
+
+    els.dropZone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+
+    els.convertBtn.addEventListener("click", startConversion);
+
+    els.sizeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        els.sizeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.selectedSize = btn.dataset.size || "auto";
+        updateEditorSummary();
+      });
+    });
+
+    els.cancelBtn.addEventListener("click", () => {
+      state.isCancelled = true;
+    });
+  </script>
+</body>
+</html>
